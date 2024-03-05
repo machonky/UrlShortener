@@ -397,3 +397,5 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 /src/UrlShortener.WebApi/Default.db
+/src/UrlShortener.WebApi/Default.db-shm
+/src/UrlShortener.WebApi/Default.db-wal

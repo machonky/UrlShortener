@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using UrlShortener.WebApi;
 using UrlShortener.WebApi.Entities;
 using UrlShortener.WebApi.Extensions;
@@ -11,6 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddStackExchangeRedisCache(redisOptions => 
+{
+    string connection = builder.Configuration.GetConnectionString("Redis")!;
+    redisOptions.Configuration = connection;
+});
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -32,7 +38,8 @@ app.MapPost("api/shorten", async (
     ShortenUrlRequest request,
     UrlShorteningService urlShorteningService,
     ApplicationDbContext dbContext,
-    HttpContext httpContext) =>
+    HttpContext httpContext,
+    IDistributedCache distributedCache) =>
 {
     if (!Uri.TryCreate(request.Url, UriKind.Absolute, out _))
     {
@@ -57,8 +64,20 @@ app.MapPost("api/shorten", async (
     return Results.Ok(shortenedUrl.ShortUrl);
 });
 
-app.MapGet("api/{code}", async (string code, ApplicationDbContext dbContext) =>
+app.MapGet("api/{code}", async (
+    string code, 
+    ApplicationDbContext dbContext,
+    IDistributedCache distributedCache) =>
 {
+    var cacheKey = $"shorturl-{code}";
+
+    string? cachedLongUrl = await distributedCache.GetStringAsync(cacheKey);
+    if (cachedLongUrl is not null)
+    {
+        return Results.Redirect(cachedLongUrl);
+    }
+
+    // Cache miss
     var shortenedUrl = await dbContext.ShortenedUrls
         .FirstOrDefaultAsync(x => x.Code == code);
 
@@ -66,6 +85,9 @@ app.MapGet("api/{code}", async (string code, ApplicationDbContext dbContext) =>
     {
         return Results.NotFound();
     }
+
+    // Add to cache
+    await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl);
 
     return Results.Redirect(shortenedUrl.LongUrl);
 });

@@ -1,11 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using UrlShortener.WebApi.Domain;
 
 namespace UrlShortener.WebApi.Services;
 
 public class UrlShorteningService
 {
-    public const int ShortCodeMaxLength = 7;
+    public const int ShortCodeMaxLength = 64;
 
     private readonly CodeGenerationStrategy codeGenerationStrategy;
 
@@ -35,6 +36,11 @@ public class UrlShorteningService
 
     public string CalcCacheKey(string code) => $"shorturl::{code}";
 
+    public string WriteShortUrl(HttpContext httpContext, string code)
+    {
+        return $"{httpContext.Request.Scheme}://{httpContext.Request.Host}/api/{code}";
+    }
+
     abstract class CodeGenerationStrategy
     {
         protected readonly string alphabet;
@@ -46,6 +52,11 @@ public class UrlShorteningService
             this.alphabet = alphabet;
             this.codeLength = codeLength;
             randomText = new(this.codeLength);
+        }
+
+        public async Task<bool> VerifyCode(ApplicationDbContext dbContext, string trialCode)
+        {
+            return !await dbContext.ShortenedUrls.AnyAsync(u => u.Code == trialCode);
         }
 
         public abstract Task<string> GenerateCodeAsync(ApplicationDbContext dbContext);
@@ -62,7 +73,7 @@ public class UrlShorteningService
             while (true)
             {
                 var trialCode = await randomText.GenerateAsync(alphabet);
-                if (!await dbContext.ShortenedUrls.AnyAsync(u => u.Code == trialCode))
+                if (await VerifyCode(dbContext, trialCode))
                 {
                     return trialCode;
                 }
@@ -121,4 +132,29 @@ public class UrlShorteningService
     }
 
     public async Task<string> GenerateUniqueCodeAsync(ApplicationDbContext dbContext) => await codeGenerationStrategy.GenerateCodeAsync(dbContext);
+
+    public Result ValidateRequestedCode(HttpContext httpContext, string? requestedCode, out string? resultUrl)
+    {
+        var trialUrl = WriteShortUrl(httpContext, requestedCode);
+        Uri rewrittenUrl;
+        var result = Result.Ensure(requestedCode,
+            (e => !string.IsNullOrWhiteSpace(e), RequestedCodeNullOrWhiteSpace),
+            (e => e.Length <= ShortCodeMaxLength, RequestedCodeLength),
+            (e => Uri.TryCreate(trialUrl, UriKind.Absolute, out rewrittenUrl) && trialUrl.Equals(rewrittenUrl.AbsoluteUri), RequestedCodeParseUrl));
+
+        resultUrl = result.IsSuccess?trialUrl : null;
+        return result;
+    }
+
+    public async Task<Result> VerifyRequestedCode(ApplicationDbContext dbContext, string? requestedCode)
+    {
+        var requestedCodeAvailable = await codeGenerationStrategy.VerifyCode(dbContext, requestedCode);
+        if (!requestedCodeAvailable) return Result.Failure(RequestedCodeAlreadyExists);
+        return Result.Success();
+    }
+
+    static readonly Error RequestedCodeNullOrWhiteSpace = new Error("RequestedCode.NullOrWhiteSpace", "Requested code cannot be null or whitespace");
+    static readonly Error RequestedCodeLength = new Error("RequestedCode.Length", "Requested code is too long");
+    static readonly Error RequestedCodeParseUrl = new Error("RequestedCode.ParseUrl", "Requested code will result in an invalid URL");
+    static readonly Error RequestedCodeAlreadyExists = new Error("RequestedCode.AlreadyExists", "Requested code cannot be redefined");
 }

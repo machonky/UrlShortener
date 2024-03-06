@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 using UrlShortener.WebApi;
+using UrlShortener.WebApi.Domain;
 using UrlShortener.WebApi.Entities;
 using UrlShortener.WebApi.Extensions;
 using UrlShortener.WebApi.Models;
@@ -49,17 +50,39 @@ app.MapPost("api/shorten", async (
 {
     if (!Uri.TryCreate(request.Url, UriKind.Absolute, out _))
     {
-        return Results.BadRequest("The specified URL is invalid");
+        return Results.BadRequest<string>("The specified URL is invalid");
     }
 
-    var code = await urlShorteningService.GenerateUniqueCodeAsync(dbContext);
+    string resultCode;
+    string resultUrl;
+    if (request.RequestedCode is not null)
+    {
+        var result = urlShorteningService.ValidateRequestedCode(httpContext, request.RequestedCode, out resultUrl!);
+        if (result.IsFailure)
+        {
+            return Results.BadRequest(result.Errors);
+        }
 
+        var verified = await urlShorteningService.VerifyRequestedCode(dbContext, request.RequestedCode);
+        if (verified.IsFailure)
+        {
+            return Results.BadRequest(verified.Errors);
+        }
+
+        resultCode = request.RequestedCode;
+    }
+    else
+    {
+        resultCode = await urlShorteningService.GenerateUniqueCodeAsync(dbContext);
+        resultUrl = urlShorteningService.WriteShortUrl(httpContext, resultCode);
+    }
+    
     var shortenedUrl = new ShortenedUrl
     {
         Id = Guid.NewGuid(),
         LongUrl = request.Url,
-        Code = code,
-        ShortUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}/api/{code}",  // The host might be a different
+        Code = resultCode,
+        ShortUrl = resultUrl,
         CreatedOnUtc = DateTime.UtcNow,
     };
 
@@ -112,4 +135,3 @@ app.MapGet("api/{code}", async (
 app.UseHttpsRedirection();
 
 app.Run();
-

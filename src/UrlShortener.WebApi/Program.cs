@@ -87,7 +87,8 @@ app.MapGet("api/{code}", async (
     }
 
     // Add to cache
-    await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl);
+    var cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(1) };
+    await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl, cacheOptions);
 
     return Results.Redirect(shortenedUrl.LongUrl);
 });

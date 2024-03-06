@@ -19,7 +19,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<ShortenedUrl>(builder => 
         {
             builder.Property(x => x.Code)
-                .HasMaxLength(UrlShorteningService.NumberOfCharsInShortLink);
+                .HasMaxLength(UrlShorteningService.ShortCodeMaxLength);
 
             builder.HasIndex(x => x.Code)
                 .IsUnique();                

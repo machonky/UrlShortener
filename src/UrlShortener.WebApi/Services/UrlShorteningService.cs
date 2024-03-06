@@ -1,18 +1,39 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace UrlShortener.WebApi.Services;
 
 public class UrlShorteningService
 {
-    public const int NumberOfCharsInShortLink = 7;
-    private const string Alphabet = "ABCDEFGHHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    public const int ShortCodeMaxLength = 7;
+
     private readonly CodeGenerationStrategy codeGenerationStrategy;
 
-    public UrlShorteningService()
+    public int? CacheExpiryMins { get; }
+
+    public UrlShorteningService(IOptions<UrlShorteningServiceOptions> options)
     {
-        //codeGenerationStrategy = new DefaultCodeGenerationStrategy(dbContext, Alphabet, NumberOfCharsInShortLink);
-        codeGenerationStrategy = new PrecalculatedCodeGenerationStrategy(Alphabet, NumberOfCharsInShortLink, 5);
+        if (options is null)
+        {
+            throw new ArgumentNullException(nameof(options));
+        }
+
+        this.CacheExpiryMins = options.Value.CacheExpiryMins;
+
+        var s = options.Value;
+        if (s.CodeGenerationStrategy == UrlShorteningServiceOptions.CodeStrategy.PreCalculated)
+        {
+            if (!s.PrecalculatedCodeCount.HasValue) throw new ArgumentException("PrecalculatedCodeCount must be supplied for PreCalculated Codes");
+
+            codeGenerationStrategy = new PrecalculatedCodeGenerationStrategy(s.Alphabet, s.CodeLength, s.PrecalculatedCodeCount.Value);
+        }
+        else
+        {
+            codeGenerationStrategy = new DefaultCodeGenerationStrategy(s.Alphabet, s.CodeLength);
+        }
     }
+
+    public string CalcCacheKey(string code) => $"shorturl::{code}";
 
     abstract class CodeGenerationStrategy
     {
@@ -40,7 +61,7 @@ public class UrlShorteningService
         {
             while (true)
             {
-                var trialCode = await randomText.GenerateAsync(Alphabet);
+                var trialCode = await randomText.GenerateAsync(alphabet);
                 if (!await dbContext.ShortenedUrls.AnyAsync(u => u.Code == trialCode))
                 {
                     return trialCode;

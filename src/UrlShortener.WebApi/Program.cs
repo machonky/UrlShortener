@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Options;
 using UrlShortener.WebApi;
 using UrlShortener.WebApi.Entities;
 using UrlShortener.WebApi.Extensions;
@@ -21,7 +22,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
-builder.Services.AddSingleton<UrlShorteningService>(); // Should be a singleton if we are using optimisations
+builder.Services.Configure<UrlShorteningServiceOptions>(builder.Configuration.GetSection("UrlShorteningService"));
+builder.Services.AddSingleton<UrlShorteningService>(provider => 
+{
+    var options = provider.GetRequiredService<IOptions<UrlShorteningServiceOptions>>();
+    return new UrlShorteningService(options);
+}); // Should be a singleton if we are using performance optimisations
 
 var app = builder.Build();
 
@@ -67,9 +73,10 @@ app.MapPost("api/shorten", async (
 app.MapGet("api/{code}", async (
     string code, 
     ApplicationDbContext dbContext,
-    IDistributedCache distributedCache) =>
+    IDistributedCache distributedCache,
+    UrlShorteningService urlShorteningService) =>
 {
-    var cacheKey = $"shorturl-{code}";
+    var cacheKey = urlShorteningService.CalcCacheKey(code);
 
     string? cachedLongUrl = await distributedCache.GetStringAsync(cacheKey);
     if (cachedLongUrl is not null)
@@ -87,7 +94,16 @@ app.MapGet("api/{code}", async (
     }
 
     // Add to cache
-    var cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(1) };
+    DistributedCacheEntryOptions cacheOptions;
+    if (urlShorteningService.CacheExpiryMins.HasValue)
+    {
+        cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(urlShorteningService.CacheExpiryMins.Value) };
+    }
+    else
+    {
+        cacheOptions = new DistributedCacheEntryOptions();
+    }
+
     await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl, cacheOptions);
 
     return Results.Redirect(shortenedUrl.LongUrl);

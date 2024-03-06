@@ -21,7 +21,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
-builder.Services.AddScoped<UrlShorteningService>();
+builder.Services.AddSingleton<UrlShorteningService>(); // Should be a singleton if we are using optimisations
 
 var app = builder.Build();
 
@@ -46,7 +46,7 @@ app.MapPost("api/shorten", async (
         return Results.BadRequest("The specified URL is invalid");
     }
 
-    var code = await urlShorteningService.GenerateUniqueCodeAsync();
+    var code = await urlShorteningService.GenerateUniqueCodeAsync(dbContext);
 
     var shortenedUrl = new ShortenedUrl
     {

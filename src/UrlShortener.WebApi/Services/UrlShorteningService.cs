@@ -8,37 +8,35 @@ public class UrlShorteningService
     private const string Alphabet = "ABCDEFGHHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private readonly CodeGenerationStrategy codeGenerationStrategy;
 
-    public UrlShorteningService(ApplicationDbContext dbContext)
+    public UrlShorteningService()
     {
         //codeGenerationStrategy = new DefaultCodeGenerationStrategy(dbContext, Alphabet, NumberOfCharsInShortLink);
-        codeGenerationStrategy = new PrecalculatedCodeGenerationStrategy(dbContext, Alphabet, NumberOfCharsInShortLink, 5);
+        codeGenerationStrategy = new PrecalculatedCodeGenerationStrategy(Alphabet, NumberOfCharsInShortLink, 5);
     }
 
     abstract class CodeGenerationStrategy
     {
-        protected readonly ApplicationDbContext dbContext;
         protected readonly string alphabet;
         protected readonly int codeLength;
         protected readonly RandomTextGenerator randomText;
 
-        public CodeGenerationStrategy(ApplicationDbContext dbContext, string alphabet, int codeLength)
+        public CodeGenerationStrategy(string alphabet, int codeLength)
         {
-            this.dbContext = dbContext;
             this.alphabet = alphabet;
             this.codeLength = codeLength;
             randomText = new(this.codeLength);
         }
 
-        public abstract Task<string> GenerateCodeAsync();
+        public abstract Task<string> GenerateCodeAsync(ApplicationDbContext dbContext);
     }
 
     class DefaultCodeGenerationStrategy : CodeGenerationStrategy
     {
-        public DefaultCodeGenerationStrategy(ApplicationDbContext dbContext, string alphabet, int codeLength)
-            : base(dbContext, alphabet, codeLength)
+        public DefaultCodeGenerationStrategy(string alphabet, int codeLength)
+            : base(alphabet, codeLength)
         {}
 
-        public override async Task<string> GenerateCodeAsync()
+        public override async Task<string> GenerateCodeAsync(ApplicationDbContext dbContext)
         {
             while (true)
             {
@@ -59,15 +57,14 @@ public class UrlShorteningService
         private readonly int precalculatedCodeCount;
         private Stack<string> precalculatedCodes;
 
-        public PrecalculatedCodeGenerationStrategy(ApplicationDbContext dbContext, string alphabet, int codeLength, int precalculatedCodeCount)
-            : base(dbContext, alphabet, codeLength)
+        public PrecalculatedCodeGenerationStrategy(string alphabet, int codeLength, int precalculatedCodeCount)
+            : base(alphabet, codeLength)
         {
             this.precalculatedCodeCount = precalculatedCodeCount;
             precalculatedCodes = new Stack<string>(this.precalculatedCodeCount);
-            PreCalculateCodes().Wait();
         }
 
-        private async Task PreCalculateCodes()
+        private async Task PreCalculateCodes(ApplicationDbContext dbContext)
         {
             while (precalculatedCodes.Count < precalculatedCodeCount)
             {
@@ -91,16 +88,16 @@ public class UrlShorteningService
             }
         }
 
-        public override async Task<string> GenerateCodeAsync()
+        public override async Task<string> GenerateCodeAsync(ApplicationDbContext dbContext)
         {
             if (precalculatedCodes.Count == 0)
             {
-                await PreCalculateCodes();
+                await PreCalculateCodes(dbContext);
             }
 
             return precalculatedCodes.Pop();
         }
     }
 
-    public async Task<string> GenerateUniqueCodeAsync() => await codeGenerationStrategy.GenerateCodeAsync();
+    public async Task<string> GenerateUniqueCodeAsync(ApplicationDbContext dbContext) => await codeGenerationStrategy.GenerateCodeAsync(dbContext);
 }

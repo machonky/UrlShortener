@@ -53,7 +53,7 @@ app.MapPost("api/shorten", async (
         Id = Guid.NewGuid(),
         LongUrl = request.Url,
         Code = code,
-        ShortUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}/api/{code}",
+        ShortUrl = $"{httpContext.Request.Scheme}://{httpContext.Request.Host}/api/{code}",  // The host might be a different
         CreatedOnUtc = DateTime.UtcNow,
     };
 

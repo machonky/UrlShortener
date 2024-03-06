@@ -5,15 +5,17 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{20F73B14-5C14-4B49-862B-176159CDC081}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UrlShortener.WebApi", "src\UrlShortener.WebApi\UrlShortener.WebApi.csproj", "{F28E56BA-012C-4311-8F19-D50BF0A7133B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UrlShortener.WebApi", "src\UrlShortener.WebApi\UrlShortener.WebApi.csproj", "{F28E56BA-012C-4311-8F19-D50BF0A7133B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{ED8CDD15-1493-4141-998C-749E10597F33}"
+	ProjectSection(SolutionItems) = preProject
+		README.md = README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
-	EndGlobalSection
-	GlobalSection(SolutionProperties) = preSolution
-		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{F28E56BA-012C-4311-8F19-D50BF0A7133B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -21,7 +23,13 @@ Global
 		{F28E56BA-012C-4311-8F19-D50BF0A7133B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F28E56BA-012C-4311-8F19-D50BF0A7133B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{F28E56BA-012C-4311-8F19-D50BF0A7133B} = {20F73B14-5C14-4B49-862B-176159CDC081}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {27DEEC27-DF1D-403D-BA43-9BA41F27AA8C}
 	EndGlobalSection
 EndGlobal

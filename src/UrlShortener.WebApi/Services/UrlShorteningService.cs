@@ -6,23 +6,45 @@ public class UrlShorteningService
 {
     public const int NumberOfCharsInShortLink = 7;
     private const string Alphabet = "ABCDEFGHHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    private readonly RandomTextGenerator randomText = new(NumberOfCharsInShortLink);
-    private readonly ApplicationDbContext dbContext;
+    private readonly ICodeGenerationStrategy codeGenerationStrategy;
 
     public UrlShorteningService(ApplicationDbContext dbContext)
     {
-        this.dbContext = dbContext;
+        codeGenerationStrategy = new DefaultCodeGenerationStrategy(dbContext, Alphabet, NumberOfCharsInShortLink);
     }
 
-    public async Task<string> GenerateUniqueCodeAsync()
+    interface ICodeGenerationStrategy
     {
-        while (true)
+        Task<string> GenerateCodeAsync();
+    }
+
+    class DefaultCodeGenerationStrategy : ICodeGenerationStrategy
+    {
+        private readonly ApplicationDbContext dbContext;
+        private readonly string alphabet;
+        private readonly int codeLength;
+        private readonly RandomTextGenerator randomText;
+
+        public DefaultCodeGenerationStrategy(ApplicationDbContext dbContext, string alphabet, int codeLength)
         {
-            var trialCode = await randomText.GenerateAsync(Alphabet);
-            if (!await dbContext.ShortenedUrls.AnyAsync(u => u.Code == trialCode))
+            this.dbContext = dbContext;
+            this.alphabet = alphabet;
+            this.codeLength = codeLength;
+            randomText = new(this.codeLength);
+        }
+
+        public async Task<string> GenerateCodeAsync()
+        {
+            while (true)
             {
-                return trialCode;
+                var trialCode = await randomText.GenerateAsync(Alphabet);
+                if (!await dbContext.ShortenedUrls.AnyAsync(u => u.Code == trialCode))
+                {
+                    return trialCode;
+                }
             }
         }
     }
+
+    public async Task<string> GenerateUniqueCodeAsync() => await codeGenerationStrategy.GenerateCodeAsync();
 }

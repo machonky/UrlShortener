@@ -1,5 +1,8 @@
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using UrlShortener.WebApi;
 using UrlShortener.WebApi.Domain;
@@ -14,11 +17,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
 builder.Services.AddStackExchangeRedisCache(redisOptions => 
 {
     string connection = builder.Configuration.GetConnectionString("Redis")!;
     redisOptions.Configuration = connection;
 });
+
+builder.Services.AddHealthChecks()
+    .AddRedis(
+        builder.Configuration.GetConnectionString("Redis"), 
+        "Redis", 
+        HealthStatus.Unhealthy, 
+        new[] {"Host:Kuma", "Location:docker", "Description:\"redis:latest\""});
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -30,6 +42,8 @@ builder.Services.AddSingleton<UrlShorteningService>(provider =>
     return new UrlShorteningService(options);
 }); // Should be a singleton if we are using performance optimisations
 
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -40,6 +54,11 @@ if (app.Environment.IsDevelopment())
 
     app.ApplyMigrations();
 }
+
+app.MapHealthChecks("_health", new HealthCheckOptions 
+{ 
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+}); // Define the health endpoint.
 
 app.MapPost("api/shorten", async (
     ShortenUrlRequest request,

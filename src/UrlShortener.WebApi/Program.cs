@@ -36,6 +36,12 @@ builder.Services.AddHealthChecks()
         HealthStatus.Unhealthy, 
         new[] {"Host:localhost", "Location:docker", "Description:redis:latest"});
 
+builder.Services.AddHostedService(provider => new HealthCheckHostedService(
+    provider.GetRequiredService<HealthCheckService>(),
+    provider.GetRequiredService<ILogger<HealthCheckHostedService>>(),
+    TimeSpan.FromMinutes(1) // Run health checks every 5 minutes
+));
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));

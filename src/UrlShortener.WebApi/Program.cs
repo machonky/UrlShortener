@@ -29,7 +29,7 @@ builder.Services.AddHealthChecks()
         builder.Configuration.GetConnectionString("Redis"), 
         "Redis", 
         HealthStatus.Unhealthy, 
-        new[] {"Host:Kuma", "Location:docker", "Description:\"redis:latest\""});
+        new[] {"Host:localhost", "Location:docker", "Description:\"redis:latest\""});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {

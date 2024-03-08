@@ -34,7 +34,7 @@ builder.Services.AddHealthChecks()
         builder.Configuration.GetConnectionString("Redis"), 
         "Redis", 
         HealthStatus.Unhealthy, 
-        new[] {"Host:localhost", "Location:docker", "Description:\"redis:latest\""});
+        new[] {"Host:localhost", "Location:docker", "Description:redis:latest"});
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
@@ -46,8 +46,6 @@ builder.Services.AddSingleton<UrlShorteningService>(provider =>
     var options = provider.GetRequiredService<IOptions<UrlShorteningServiceOptions>>();
     return new UrlShorteningService(options);
 }); // Should be a singleton if we are using performance optimisations
-
-
 
 var app = builder.Build();
 

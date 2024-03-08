@@ -34,7 +34,7 @@ builder.Services.AddHealthChecks()
         builder.Configuration.GetConnectionString("Redis"), 
         "Redis", 
         HealthStatus.Unhealthy, 
-        new[] {"Host:localhost", "Location:docker", "Description:redis:latest"});
+        new[] { "Dependency", "Host:localhost", "Location:docker", "Description:redis:latest"});
 
 builder.Services.AddHostedService(provider => new HealthCheckHostedService(
     provider.GetRequiredService<HealthCheckService>(),

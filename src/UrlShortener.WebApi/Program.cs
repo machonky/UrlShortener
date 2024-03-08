@@ -1,13 +1,18 @@
 using HealthChecks.UI.Client;
+using HealthChecks.UI.Core;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.Json;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using UrlShortener.WebApi;
 using UrlShortener.WebApi.Domain;
 using UrlShortener.WebApi.Entities;
 using UrlShortener.WebApi.Extensions;
+using UrlShortener.WebApi.Health;
 using UrlShortener.WebApi.Models;
 using UrlShortener.WebApi.Services;
 
@@ -152,5 +157,17 @@ app.MapGet("api/{code}", async (
 });
 
 app.UseHttpsRedirection();
+
+app.RunStartupHealthChecks(healthReport => 
+{
+    // Build the list of faults then notify someone to sort the issue out somehow.
+    var uiReport = UIHealthReport.CreateFrom(healthReport);
+    var info = JsonSerializer.Serialize(uiReport, new JsonSerializerOptions
+    {
+        WriteIndented = true
+    });
+
+    throw new InvalidOperationException($"Health checks failed: {info}");
+});
 
 app.Run();

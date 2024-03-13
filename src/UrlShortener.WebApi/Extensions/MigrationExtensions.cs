@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using UrlShortener.WebApi;
 
 namespace UrlShortener.WebApi.Extensions;
 
@@ -8,6 +9,6 @@ public static class MigrationExtensions
     {
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<UrlShortenerDbContext>();
-        dbContext.Database.Migrate();
+        dbContext.ApplyMigrations();
     }
 }

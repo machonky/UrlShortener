@@ -6,13 +6,14 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using UrlShortener.WebApi;
 
+
 #nullable disable
 
-namespace UrlShortener.WebApi.Migrations
+namespace UrlShortener.Infrastructure.Migrations
 {
     [DbContext(typeof(UrlShortenerDbContext))]
-    [Migration("20240306073152_WidenCodeField")]
-    partial class WidenCodeField
+    [Migration("20240305130320_InitialDatabase")]
+    partial class InitialDatabase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,7 +29,7 @@ namespace UrlShortener.WebApi.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(64)
+                        .HasMaxLength(7)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedOnUtc")

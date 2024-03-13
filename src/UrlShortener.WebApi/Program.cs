@@ -45,7 +45,9 @@ builder.Services.AddDbContext<UrlShortenerDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
-builder.Services.Configure<UrlShorteningServiceOptions>(builder.Configuration.GetSection("UrlShorteningService"));
+builder.Services.Configure<UrlShorteningServiceOptions>(
+    builder.Configuration.GetSection("UrlShorteningService"));
+
 builder.Services.AddSingleton<UrlShorteningService>(provider => 
 {
     var options = provider.GetRequiredService<IOptions<UrlShorteningServiceOptions>>();

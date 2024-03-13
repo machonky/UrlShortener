@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace UrlShortener.WebApi.Migrations
+namespace UrlShortener.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class WidenCodeField : Migration

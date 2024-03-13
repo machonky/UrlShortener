@@ -1,14 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using UrlShortener.Domain.Shared;
 using UrlShortener.Domain.ShortenedUrls;
-using UrlShortener.WebApi.Services;
 
 namespace UrlShortener.WebApi;
 
 public class UrlShortenerDbContext : DbContext
 {
-    public UrlShortenerDbContext(DbContextOptions options) 
+    public UrlShortenerDbContext(DbContextOptions options)
         : base(options)
-    {}
+    { }
 
     public DbSet<ShortenedUrl> ShortenedUrls { get; set; }
 
@@ -16,13 +16,15 @@ public class UrlShortenerDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<ShortenedUrl>(builder => 
+        modelBuilder.Entity<ShortenedUrl>(builder =>
         {
             builder.Property(x => x.Code)
-                .HasMaxLength(UrlShorteningService.ShortCodeMaxLength);
+                .HasMaxLength(UrlShortenerConsts.ShortCodeMaxLength);
 
             builder.HasIndex(x => x.Code)
-                .IsUnique();                
+                .IsUnique();
         });
     }
+
+    public void ApplyMigrations() => Database.Migrate();
 }

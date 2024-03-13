@@ -2,12 +2,14 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using UrlShortener.Domain.Shared;
+using UrlShortener.WebApi;
 
 namespace UrlShortener.WebApi.Services;
 
 public class UrlShorteningService
 {
-    public const int ShortCodeMaxLength = 64;
+    public const int ShortCodeMaxLength = UrlShortenerConsts.ShortCodeMaxLength;
 
     private readonly CodeGenerationStrategy codeGenerationStrategy;
 

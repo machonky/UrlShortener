@@ -14,7 +14,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-compose.dcproj", "{B4FC7564-758B-47EC-A39C-07A2FC6698AA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UrlShortener.Domain", "src\UrlShortener.Domain\UrlShortener.Domain.csproj", "{4E944DC8-0D84-4D1F-A80D-01C72C2A3D57}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UrlShortener.Domain", "src\UrlShortener.Domain\UrlShortener.Domain.csproj", "{4E944DC8-0D84-4D1F-A80D-01C72C2A3D57}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UrlShortener.Infrastructure", "src\UrlShortener.Infrastructure\UrlShortener.Infrastructure.csproj", "{523A2233-4BE6-44B8-91DD-F7606A86131A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UrlShortener.Domain.Shared", "src\UrlShortener.Domain.Shared\UrlShortener.Domain.Shared.csproj", "{42B77471-F8DA-4F87-95EA-E0755396F18B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -34,6 +38,14 @@ Global
 		{4E944DC8-0D84-4D1F-A80D-01C72C2A3D57}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4E944DC8-0D84-4D1F-A80D-01C72C2A3D57}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4E944DC8-0D84-4D1F-A80D-01C72C2A3D57}.Release|Any CPU.Build.0 = Release|Any CPU
+		{523A2233-4BE6-44B8-91DD-F7606A86131A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{523A2233-4BE6-44B8-91DD-F7606A86131A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{523A2233-4BE6-44B8-91DD-F7606A86131A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{523A2233-4BE6-44B8-91DD-F7606A86131A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42B77471-F8DA-4F87-95EA-E0755396F18B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42B77471-F8DA-4F87-95EA-E0755396F18B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42B77471-F8DA-4F87-95EA-E0755396F18B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42B77471-F8DA-4F87-95EA-E0755396F18B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -41,6 +53,8 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{F28E56BA-012C-4311-8F19-D50BF0A7133B} = {20F73B14-5C14-4B49-862B-176159CDC081}
 		{4E944DC8-0D84-4D1F-A80D-01C72C2A3D57} = {20F73B14-5C14-4B49-862B-176159CDC081}
+		{523A2233-4BE6-44B8-91DD-F7606A86131A} = {20F73B14-5C14-4B49-862B-176159CDC081}
+		{42B77471-F8DA-4F87-95EA-E0755396F18B} = {20F73B14-5C14-4B49-862B-176159CDC081}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {27DEEC27-DF1D-403D-BA43-9BA41F27AA8C}

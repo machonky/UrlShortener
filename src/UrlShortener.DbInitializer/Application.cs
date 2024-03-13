@@ -12,12 +12,30 @@ public class Application
 
     public Application()
     {
-        var builder = Host.CreateApplicationBuilder();
-            builder.Services.AddDbContext<UrlShortenerDbContext>(options =>
-        {
-            var connectionstring = builder.Configuration.GetConnectionString("DefaultConnection");
-            options.UseSqlite(connectionstring);
-        });
+        // Get the base directory of the application
+        var baseDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+        // Create a HostBuilder and configure services
+        var builder = Host.CreateDefaultBuilder()
+            .ConfigureAppConfiguration((hostingContext, config) =>
+            {
+                // Set the base path for configuration to the application's base directory
+                config.SetBasePath(baseDir);
+
+                // Add the appsettings.json file
+                config.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+            })
+            .ConfigureServices((hostContext, services) =>
+            {
+                // Register DbContext using the configuration from appsettings.json
+                services.AddDbContext<UrlShortenerDbContext>(options =>
+                {
+                    var connectionString = hostContext.Configuration.GetConnectionString("DefaultConnection");
+                    options.UseSqlite(connectionString);
+                });
+            });
+
+        // Build the host
         var host = builder.Build();
         this.serviceProvider = host.Services;
     }

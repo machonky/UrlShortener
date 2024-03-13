@@ -9,7 +9,6 @@ using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using UrlShortener.WebApi;
-using UrlShortener.WebApi.Domain;
 using UrlShortener.WebApi.Entities;
 using UrlShortener.WebApi.Extensions;
 using UrlShortener.WebApi.Health;
@@ -29,6 +28,7 @@ builder.Services.AddStackExchangeRedisCache(redisOptions =>
     redisOptions.Configuration = connection;
 });
 
+builder.Services.Configure<UrlShortener.WebApi.Services.HealthCheckOptions>(builder.Configuration.GetSection("HealthChecks"));
 builder.Services.AddHealthChecks()
     .AddRedis(
         builder.Configuration.GetConnectionString("Redis"), 
@@ -39,7 +39,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddHostedService(provider => new HealthCheckHostedService(
     provider.GetRequiredService<HealthCheckService>(),
     provider.GetRequiredService<ILogger<HealthCheckHostedService>>(),
-    TimeSpan.FromMinutes(1) // Run health checks every 5 minutes
+    TimeSpan.FromMinutes(provider.GetRequiredService<IOptions<UrlShortener.WebApi.Services.HealthCheckOptions>>().Value.HealthCheckIntervalMins)
 ));
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -64,7 +64,7 @@ if (app.Environment.IsDevelopment())
     app.ApplyMigrations();
 }
 
-app.MapHealthChecks("_health", new HealthCheckOptions 
+app.MapHealthChecks("_health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions 
 { 
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }); // Define the health endpoint.

@@ -1,6 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Macrobert.ResultPattern;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using UrlShortener.WebApi.Domain;
 
 namespace UrlShortener.WebApi.Services;
 
@@ -21,17 +22,19 @@ public class UrlShorteningService
 
         this.CacheExpiryMins = options.Value.CacheExpiryMins;
 
-        var s = options.Value;
-        if (s.CodeGenerationStrategy == UrlShorteningServiceOptions.CodeStrategy.PreCalculated)
-        {
-            if (!s.PrecalculatedCodeCount.HasValue) throw new ArgumentException("PrecalculatedCodeCount must be supplied for PreCalculated Codes");
+        codeGenerationStrategy = CreateCodeGenerationStrategy(options.Value);
+    }
 
-            codeGenerationStrategy = new PrecalculatedCodeGenerationStrategy(s.Alphabet, s.CodeLength, s.PrecalculatedCodeCount.Value);
-        }
-        else
+    private static CodeGenerationStrategy CreateCodeGenerationStrategy(UrlShorteningServiceOptions options)
+    {
+        if (options.CodeGenerationStrategy == UrlShorteningServiceOptions.CodeStrategy.PreCalculated)
         {
-            codeGenerationStrategy = new DefaultCodeGenerationStrategy(s.Alphabet, s.CodeLength);
+            if (!options.PrecalculatedCodeCount.HasValue) throw new ArgumentException("PrecalculatedCodeCount must be supplied for PreCalculated Codes");
+
+            return new PrecalculatedCodeGenerationStrategy(options.Alphabet, options.CodeLength, options.PrecalculatedCodeCount.Value);
         }
+
+        return new DefaultCodeGenerationStrategy(options.Alphabet, options.CodeLength);
     }
 
     public string CalcCacheKey(string code) => $"shorturl::{code}";
@@ -138,9 +141,9 @@ public class UrlShorteningService
         var trialUrl = WriteShortUrl(httpContext, requestedCode);
         Uri rewrittenUrl;
         var result = Result.Ensure(requestedCode,
-            (e => !string.IsNullOrWhiteSpace(e), RequestedCodeNullOrWhiteSpace),
-            (e => e.Length <= ShortCodeMaxLength, RequestedCodeLength),
-            (e => Uri.TryCreate(trialUrl, UriKind.Absolute, out rewrittenUrl) && trialUrl.Equals(rewrittenUrl.AbsoluteUri), RequestedCodeParseUrl));
+            (e => !string.IsNullOrWhiteSpace(e), RequestedCode.NullOrWhiteSpace),
+            (e => e.Length <= ShortCodeMaxLength, RequestedCode.Length),
+            (e => Uri.TryCreate(trialUrl, UriKind.Absolute, out rewrittenUrl) && trialUrl.Equals(rewrittenUrl.AbsoluteUri), RequestedCode.ParseUrl));
 
         resultUrl = result.IsSuccess?trialUrl : null;
         return result;
@@ -149,12 +152,15 @@ public class UrlShorteningService
     public async Task<Result> VerifyRequestedCode(ApplicationDbContext dbContext, string? requestedCode)
     {
         var requestedCodeAvailable = await codeGenerationStrategy.VerifyCode(dbContext, requestedCode);
-        if (!requestedCodeAvailable) return Result.Failure(RequestedCodeAlreadyExists);
+        if (!requestedCodeAvailable) return Result.Failure(RequestedCode.AlreadyExists);
         return Result.Success();
     }
 
-    static readonly Error RequestedCodeNullOrWhiteSpace = new Error("RequestedCode.NullOrWhiteSpace", "Requested code cannot be null or whitespace");
-    static readonly Error RequestedCodeLength = new Error("RequestedCode.Length", "Requested code is too long");
-    static readonly Error RequestedCodeParseUrl = new Error("RequestedCode.ParseUrl", "Requested code will result in an invalid URL");
-    static readonly Error RequestedCodeAlreadyExists = new Error("RequestedCode.AlreadyExists", "Requested code cannot be redefined");
+    public static class RequestedCode
+    {
+        public static readonly Error NullOrWhiteSpace = new Error($"{nameof(RequestedCode)}.{nameof(NullOrWhiteSpace)}", "Requested code cannot be null or whitespace");
+        public static readonly Error Length = new Error($"{nameof(RequestedCode)}.{nameof(Length)}", "Requested code is too long");
+        public static readonly Error ParseUrl = new Error($"{nameof(RequestedCode)}.{nameof(ParseUrl)}", "Requested code will result in an invalid URL");
+        public static readonly Error AlreadyExists = new Error($"{nameof(RequestedCode)}.{nameof(AlreadyExists)}", "Requested code cannot be redefined");
+    }
 }

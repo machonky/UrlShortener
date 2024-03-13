@@ -8,11 +8,10 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using UrlShortener.Domain.ShortenedUrls;
 using UrlShortener.WebApi;
-using UrlShortener.WebApi.Entities;
 using UrlShortener.WebApi.Extensions;
 using UrlShortener.WebApi.Health;
-using UrlShortener.WebApi.Models;
 using UrlShortener.WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);

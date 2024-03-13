@@ -1,4 +1,4 @@
-﻿namespace UrlShortener.WebApi.Models;
+﻿namespace UrlShortener.Domain.ShortenedUrls;
 
 public class ShortenUrlRequest
 {

@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using UrlShortener.WebApi.Entities;
+using UrlShortener.Domain.ShortenedUrls;
 using UrlShortener.WebApi.Services;
 
 namespace UrlShortener.WebApi;

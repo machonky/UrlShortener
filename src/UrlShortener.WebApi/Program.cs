@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using UrlShortener.Domain.ShortenedUrls;
+using UrlShortener.Infrastructure;
 using UrlShortener.WebApi;
 using UrlShortener.WebApi.Extensions;
 using UrlShortener.WebApi.Health;

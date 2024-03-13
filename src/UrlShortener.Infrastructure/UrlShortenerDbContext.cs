@@ -2,7 +2,7 @@
 using UrlShortener.Domain.Shared;
 using UrlShortener.Domain.ShortenedUrls;
 
-namespace UrlShortener.WebApi;
+namespace UrlShortener.Infrastructure;
 
 public class UrlShortenerDbContext : DbContext
 {

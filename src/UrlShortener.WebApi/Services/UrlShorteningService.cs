@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using UrlShortener.Domain.Shared;
+using UrlShortener.Infrastructure;
 using UrlShortener.WebApi;
 
 namespace UrlShortener.WebApi.Services;

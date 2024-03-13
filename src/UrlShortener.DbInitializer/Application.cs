@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using UrlShortener.Infrastructure;
+using System.Reflection;
 
 namespace UrlShortener.DbInitializer;
 
@@ -13,14 +14,14 @@ public class Application
     public Application()
     {
         // Get the base directory of the application
-        var baseDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+        var baseDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
 
         // Create a HostBuilder and configure services
         var builder = Host.CreateDefaultBuilder()
             .ConfigureAppConfiguration((hostingContext, config) =>
             {
                 // Set the base path for configuration to the application's base directory
-                config.SetBasePath(baseDir);
+                config.SetBasePath(baseDir!);
 
                 // Add the appsettings.json file
                 config.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);

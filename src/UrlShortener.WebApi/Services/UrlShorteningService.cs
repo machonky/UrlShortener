@@ -57,12 +57,12 @@ public class UrlShorteningService
             randomText = new(this.codeLength);
         }
 
-        public async Task<bool> VerifyCode(ApplicationDbContext dbContext, string trialCode)
+        public async Task<bool> VerifyCode(UrlShortenerDbContext dbContext, string trialCode)
         {
             return !await dbContext.ShortenedUrls.AnyAsync(u => u.Code == trialCode);
         }
 
-        public abstract Task<string> GenerateCodeAsync(ApplicationDbContext dbContext);
+        public abstract Task<string> GenerateCodeAsync(UrlShortenerDbContext dbContext);
     }
 
     class DefaultCodeGenerationStrategy : CodeGenerationStrategy
@@ -71,7 +71,7 @@ public class UrlShorteningService
             : base(alphabet, codeLength)
         {}
 
-        public override async Task<string> GenerateCodeAsync(ApplicationDbContext dbContext)
+        public override async Task<string> GenerateCodeAsync(UrlShortenerDbContext dbContext)
         {
             while (true)
             {
@@ -99,7 +99,7 @@ public class UrlShorteningService
             precalculatedCodes = new Stack<string>(this.precalculatedCodeCount);
         }
 
-        private async Task PreCalculateCodes(ApplicationDbContext dbContext)
+        private async Task PreCalculateCodes(UrlShortenerDbContext dbContext)
         {
             while (precalculatedCodes.Count < precalculatedCodeCount)
             {
@@ -123,7 +123,7 @@ public class UrlShorteningService
             }
         }
 
-        public override async Task<string> GenerateCodeAsync(ApplicationDbContext dbContext)
+        public override async Task<string> GenerateCodeAsync(UrlShortenerDbContext dbContext)
         {
             if (precalculatedCodes.Count == 0)
             {
@@ -134,7 +134,7 @@ public class UrlShorteningService
         }
     }
 
-    public async Task<string> GenerateUniqueCodeAsync(ApplicationDbContext dbContext) => await codeGenerationStrategy.GenerateCodeAsync(dbContext);
+    public async Task<string> GenerateUniqueCodeAsync(UrlShortenerDbContext dbContext) => await codeGenerationStrategy.GenerateCodeAsync(dbContext);
 
     public Result ValidateRequestedCode(HttpContext httpContext, string? requestedCode, out string? resultUrl)
     {
@@ -149,7 +149,7 @@ public class UrlShorteningService
         return result;
     }
 
-    public async Task<Result> VerifyRequestedCode(ApplicationDbContext dbContext, string? requestedCode)
+    public async Task<Result> VerifyRequestedCode(UrlShortenerDbContext dbContext, string? requestedCode)
     {
         var requestedCodeAvailable = await codeGenerationStrategy.VerifyCode(dbContext, requestedCode);
         if (!requestedCodeAvailable) return Result.Failure(RequestedCode.AlreadyExists);

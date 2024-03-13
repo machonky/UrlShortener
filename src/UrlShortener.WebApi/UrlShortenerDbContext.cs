@@ -4,9 +4,9 @@ using UrlShortener.WebApi.Services;
 
 namespace UrlShortener.WebApi;
 
-public class ApplicationDbContext : DbContext
+public class UrlShortenerDbContext : DbContext
 {
-    public ApplicationDbContext(DbContextOptions options) 
+    public UrlShortenerDbContext(DbContextOptions options) 
         : base(options)
     {}
 

@@ -10,7 +10,7 @@ using UrlShortener.WebApi;
 
 namespace UrlShortener.WebApi.Migrations
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(UrlShortenerDbContext))]
     [Migration("20240306073152_WidenCodeField")]
     partial class WidenCodeField
     {

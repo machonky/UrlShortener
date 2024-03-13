@@ -41,7 +41,7 @@ builder.Services.AddHostedService(provider => new HealthCheckHostedService(
     TimeSpan.FromMinutes(provider.GetRequiredService<IOptions<UrlShortener.WebApi.Services.HealthCheckOptions>>().Value.HealthCheckIntervalMins)
 ));
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+builder.Services.AddDbContext<UrlShortenerDbContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
@@ -71,7 +71,7 @@ app.MapHealthChecks("_health", new Microsoft.AspNetCore.Diagnostics.HealthChecks
 app.MapPost("api/shorten", async (
     ShortenUrlRequest request,
     UrlShorteningService urlShorteningService,
-    ApplicationDbContext dbContext,
+    UrlShortenerDbContext dbContext,
     HttpContext httpContext,
     IDistributedCache distributedCache) =>
 {
@@ -122,7 +122,7 @@ app.MapPost("api/shorten", async (
 
 app.MapGet("api/{code}", async (
     string code, 
-    ApplicationDbContext dbContext,
+    UrlShortenerDbContext dbContext,
     IDistributedCache distributedCache,
     UrlShorteningService urlShorteningService) =>
 {

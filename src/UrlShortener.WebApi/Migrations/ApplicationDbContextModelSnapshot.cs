@@ -9,7 +9,7 @@ using UrlShortener.WebApi;
 
 namespace UrlShortener.WebApi.Migrations
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(UrlShortenerDbContext))]
     partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

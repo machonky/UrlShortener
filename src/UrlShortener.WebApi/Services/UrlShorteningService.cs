@@ -144,9 +144,9 @@ public class UrlShorteningService
         var trialUrl = WriteShortUrl(httpContext, requestedCode);
         Uri rewrittenUrl;
         var result = Result.Ensure(requestedCode,
-            (e => !string.IsNullOrWhiteSpace(e), RequestedCode.NullOrWhiteSpace),
-            (e => e.Length <= ShortCodeMaxLength, RequestedCode.Length),
-            (e => Uri.TryCreate(trialUrl, UriKind.Absolute, out rewrittenUrl) && trialUrl.Equals(rewrittenUrl.AbsoluteUri), RequestedCode.ParseUrl));
+            (e => !string.IsNullOrWhiteSpace(e), RequestedCodeError.NullOrWhiteSpace),
+            (e => e.Length <= ShortCodeMaxLength, RequestedCodeError.Length),
+            (e => Uri.TryCreate(trialUrl, UriKind.Absolute, out rewrittenUrl) && trialUrl.Equals(rewrittenUrl.AbsoluteUri), RequestedCodeError.ParseUrl));
 
         resultUrl = result.IsSuccess?trialUrl : null;
         return result;
@@ -155,15 +155,15 @@ public class UrlShorteningService
     public async Task<Result> VerifyRequestedCode(UrlShortenerDbContext dbContext, string? requestedCode)
     {
         var requestedCodeAvailable = await codeGenerationStrategy.VerifyCode(dbContext, requestedCode);
-        if (!requestedCodeAvailable) return Result.Failure(RequestedCode.AlreadyExists);
+        if (!requestedCodeAvailable) return Result.Failure(RequestedCodeError.AlreadyExists);
         return Result.Success();
     }
 
-    public static class RequestedCode
+    public static class RequestedCodeError
     {
-        public static readonly Error NullOrWhiteSpace = new Error($"{nameof(RequestedCode)}.{nameof(NullOrWhiteSpace)}", "Requested code cannot be null or whitespace");
-        public static readonly Error Length = new Error($"{nameof(RequestedCode)}.{nameof(Length)}", "Requested code is too long");
-        public static readonly Error ParseUrl = new Error($"{nameof(RequestedCode)}.{nameof(ParseUrl)}", "Requested code will result in an invalid URL");
-        public static readonly Error AlreadyExists = new Error($"{nameof(RequestedCode)}.{nameof(AlreadyExists)}", "Requested code cannot be redefined");
+        public static readonly Error NullOrWhiteSpace = new Error($"{nameof(RequestedCodeError)}.{nameof(NullOrWhiteSpace)}", "Requested code cannot be null or whitespace");
+        public static readonly Error Length = new Error($"{nameof(RequestedCodeError)}.{nameof(Length)}", "Requested code is too long");
+        public static readonly Error ParseUrl = new Error($"{nameof(RequestedCodeError)}.{nameof(ParseUrl)}", "Requested code will result in an invalid URL");
+        public static readonly Error AlreadyExists = new Error($"{nameof(RequestedCodeError)}.{nameof(AlreadyExists)}", "Requested code cannot be redefined");
     }
 }

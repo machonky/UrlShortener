@@ -44,6 +44,6 @@ public class Application
     public void Run()
     {
         using var dbContext = serviceProvider.GetRequiredService<UrlShortenerDbContext>();
-        dbContext.ApplyMigrations();
+        dbContext.Database.Migrate();
     }
 }

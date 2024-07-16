@@ -10,8 +10,8 @@ services:
     container_name: urlshortener-redis
     networks:
       - urlshortenernet
-    #ports:
-    #  - "6379:6379"
+    ports:
+      - "6379:6379"
 
   urlshortener.webapi:
     image: ${DOCKER_REGISTRY-}urlshortenerwebapi

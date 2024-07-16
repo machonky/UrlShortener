@@ -123,6 +123,8 @@ app.MapPost("api/shorten", async (
     return Results.Ok(shortenedUrl.ShortUrl);
 });
 
+var semaphore = new SemaphoreSlim(1, 1); // Use to prevent cache stampede
+
 app.MapGet("api/{code}", async (
     string code, 
     UrlShortenerDbContext dbContext,
@@ -137,29 +139,42 @@ app.MapGet("api/{code}", async (
         return Results.Redirect(cachedLongUrl);
     }
 
-    // Cache miss
-    var shortenedUrl = await dbContext.ShortenedUrls
-        .FirstOrDefaultAsync(x => x.Code == code);
-
-    if (shortenedUrl is null)
+    var hasLock = await semaphore.WaitAsync(100); // begin critical section to stop cache stampede
+    if (!hasLock)
     {
         return Results.NotFound();
     }
 
-    // Add to cache
-    DistributedCacheEntryOptions cacheOptions;
-    if (urlShorteningService.CacheExpiryMins.HasValue)
+    try
     {
-        cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(urlShorteningService.CacheExpiryMins.Value) };
+        // Cache miss
+        var shortenedUrl = await dbContext.ShortenedUrls
+            .FirstOrDefaultAsync(x => x.Code == code);
+
+        if (shortenedUrl is null)
+        {
+            return Results.NotFound();
+        }
+
+        // Add to cache
+        DistributedCacheEntryOptions cacheOptions;
+        if (urlShorteningService.CacheExpiryMins.HasValue)
+        {
+            cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(urlShorteningService.CacheExpiryMins.Value) };
+        }
+        else
+        {
+            cacheOptions = new DistributedCacheEntryOptions();
+        }
+
+        await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl, cacheOptions);
+
+        return Results.Redirect(shortenedUrl.LongUrl);
     }
-    else
+    finally
     {
-        cacheOptions = new DistributedCacheEntryOptions();
+        semaphore.Release(); // end critical section
     }
-
-    await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl, cacheOptions);
-
-    return Results.Redirect(shortenedUrl.LongUrl);
 });
 
 app.UseHttpsRedirection();

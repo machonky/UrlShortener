@@ -40,7 +40,7 @@ public class UrlShorteningService
         return new DefaultCodeGenerationStrategy(options.Alphabet, options.CodeLength);
     }
 
-    public string CalcCacheKey(string code) => $"shorturl::{code}";
+    public string CalcCacheKey(string code) => $"shorturl:{code}";
 
     public string WriteShortUrl(HttpContext httpContext, string code)
     {

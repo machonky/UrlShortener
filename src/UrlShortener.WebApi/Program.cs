@@ -132,49 +132,18 @@ app.MapGet("api/{code}", async (
     UrlShorteningService urlShorteningService) =>
 {
     var cacheKey = urlShorteningService.CalcCacheKey(code);
-
-    string? cachedLongUrl = await distributedCache.GetStringAsync(cacheKey);
-    if (cachedLongUrl is not null)
+    var urlData = await distributedCache.GetOrCreateAsync(cacheKey, async token => 
     {
-        return Results.Redirect(cachedLongUrl);
-    }
+        var shortenedUrl = await dbContext.ShortenedUrls.FirstOrDefaultAsync(x => x.Code == code, token);
+        return shortenedUrl;
+    });
 
-    var hasLock = await semaphore.WaitAsync(100); // begin critical section to stop cache stampede
-    if (!hasLock)
+    if (urlData is null)
     {
         return Results.NotFound();
     }
 
-    try
-    {
-        // Cache miss
-        var shortenedUrl = await dbContext.ShortenedUrls
-            .FirstOrDefaultAsync(x => x.Code == code);
-
-        if (shortenedUrl is null)
-        {
-            return Results.NotFound();
-        }
-
-        // Add to cache
-        DistributedCacheEntryOptions cacheOptions;
-        if (urlShorteningService.CacheExpiryMins.HasValue)
-        {
-            cacheOptions = new DistributedCacheEntryOptions { SlidingExpiration = TimeSpan.FromMinutes(urlShorteningService.CacheExpiryMins.Value) };
-        }
-        else
-        {
-            cacheOptions = new DistributedCacheEntryOptions();
-        }
-
-        await distributedCache.SetStringAsync(cacheKey, shortenedUrl.LongUrl, cacheOptions);
-
-        return Results.Redirect(shortenedUrl.LongUrl);
-    }
-    finally
-    {
-        semaphore.Release(); // end critical section
-    }
+    return Results.Redirect(urlData.LongUrl);
 });
 
 app.UseHttpsRedirection();
